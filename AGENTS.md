@@ -18,6 +18,7 @@
 - Tailwind CSS v4 + shadcn（Base UI）
 - FullCalendar React v7 + `temporal-polyfill`
 - `lunar-typescript`（农历/节气/节日）
+- `ts-ics`（解析 ICS 节假日数据）
 - `date-fns`（所有业务日期操作，禁止手写日期计算）
 - SQLite（`better-sqlite3`）+ `drizzle-orm` / `drizzle-kit`
 - `zod`（请求校验）、`nanoid`（需要随机 ID 时统一使用）
@@ -61,6 +62,8 @@ src/
     use-settings.ts        # 设置状态订阅
   lib/
     date.ts                # date-fns 日期/月份编解码与校验
+    ics.ts                 # ICS 日历文件解析
+    holidays.ts            # 节假日 ICS 数据与 FullCalendar 事件
     lunar.ts               # 农历标签计算
     favorites-store.ts     # 收藏外部 store（乐观更新）
     settings-store.ts      # 设置外部 store（乐观更新）
@@ -97,6 +100,9 @@ public/                    # favicon、logo 与 manifest
 ### 日期处理
 
 - 日期解析、格式化、年月计算统一使用 `date-fns`（中文 locale 使用 `date-fns/locale` 的 `zhCN`）
+- 中国大陆节假日与调休数据来源：[NateScarlet/holiday-cn](https://github.com/NateScarlet/holiday-cn) 的 iCalendar 文件，年度数据地址为 `https://raw.githubusercontent.com/NateScarlet/holiday-cn/master/<year>.ics`
+- 年度数据直接存放在 `src/data/holidays/<year>.ics`，通过 `ts-ics` 的 `convertIcsCalendar` 在 `src/lib/ics.ts` 解析为全天事件，再由 `src/lib/holidays.ts` 整理为 `calendarEvents` 传给 FullCalendar；不要新增 JSON 节假日数据或手写改写 ICS 内容
+- ICS 中 `DTEND` 为排他结束日期，`SUMMARY` 以“上班”开头的是调休上班事件，其余为节假日假期事件
 - 日期字符串格式：`YYYY-MM-DD`；月份字符串格式：`YYYY-MM`
 - 用户输入/路径参数中的日期必须经过 `parseDateValue` 校验
 

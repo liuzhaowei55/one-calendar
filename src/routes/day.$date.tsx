@@ -20,6 +20,7 @@ import {
   parseMonthValue,
 } from "@/lib/date"
 import { toggleFavorite, updateFavoriteNote } from "@/lib/favorites-store"
+import { calendarEvents } from "@/lib/holidays"
 import { getLunarLabel } from "@/lib/lunar"
 
 type DaySearch = { month?: string }
@@ -203,6 +204,7 @@ function DayPage() {
           firstDay={weekStart}
           height="auto"
           headerToolbar={false}
+          events={calendarEvents}
         />
       </CalendarCard>
     </div>

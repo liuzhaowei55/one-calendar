@@ -5,6 +5,7 @@ import FullCalendar, {
   type DateClickInfo,
   type DatesSetInfo,
   type DayCellInfo,
+  type EventClickInfo,
   useCalendarController,
 } from "@fullcalendar/react"
 import dayGridPlugin from "@fullcalendar/react/daygrid"
@@ -19,6 +20,7 @@ import { useFavorites } from "@/hooks/use-favorites"
 import { useSettings } from "@/hooks/use-settings"
 import { formatDateValue, formatMonthValue, parseMonthValue } from "@/lib/date"
 import { isFavoriteDate } from "@/lib/favorites-store"
+import { calendarEvents } from "@/lib/holidays"
 import { getLunarLabel } from "@/lib/lunar"
 import { Star } from "lucide-react"
 
@@ -79,6 +81,22 @@ function HomePage() {
     })
   }
 
+  function handleEventClick(info: EventClickInfo) {
+    const cellDate = info.el.closest<HTMLElement>("[data-date]")?.dataset.date
+    const targetDate =
+      cellDate ??
+      (info.event.start ? formatDateValue(info.event.start) : undefined)
+    if (!targetDate) return
+
+    const anchor =
+      controller.view?.currentStart ?? info.event.start ?? new Date(targetDate)
+    navigate({
+      to: "/day/$date",
+      params: { date: targetDate },
+      search: { month: formatMonthValue(anchor) },
+    })
+  }
+
   function handleDatesSet(info: DatesSetInfo) {
     const visibleMonth = formatMonthValue(info.view.currentStart)
     if (visibleMonth !== month) {
@@ -129,9 +147,10 @@ function HomePage() {
           firstDay={weekStart}
           height="auto"
           headerToolbar={false}
+          events={calendarEvents}
           dayCellTopContent={renderDayCellTop}
           dayCellClass={({ date }) => {
-            const classes = ["cursor-pointer"]
+            const classes = ["calendar-day-cell", "cursor-pointer"]
             if (isWeekend(date)) classes.push("is-weekend")
             if (favorites.has(formatDateValue(date)))
               classes.push("is-favorite")
@@ -139,6 +158,7 @@ function HomePage() {
           }}
           dayHeaderClass={({ date }) => (isWeekend(date) ? "is-weekend" : "")}
           dateClick={handleDateClick}
+          eventClick={handleEventClick}
           datesSet={handleDatesSet}
         />
       </CalendarCard>

@@ -137,3 +137,10 @@
 .dark .is-weekend {
   background-color: oklch(1 0 0 / 5%);
 }
+
+/* 手机端月视图为节假日/调休事件条预留足够高度，避免紧贴下一周日期 */
+@media (max-width: 639px) {
+  div.calendar-day-cell {
+    min-height: 4.5rem !important;
+  }
+}
