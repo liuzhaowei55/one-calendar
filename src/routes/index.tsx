@@ -105,8 +105,8 @@ function HomePage() {
   }
 
   return (
-    <div className="mx-auto flex min-h-svh w-full max-w-6xl flex-col gap-4 p-3 sm:gap-6 sm:p-6">
-      <header className="flex flex-wrap items-end justify-between gap-3">
+    <div className="mx-auto flex h-svh w-full max-w-6xl flex-col gap-3 overflow-hidden p-3 sm:gap-4 sm:p-6">
+      <header className="flex shrink-0 flex-wrap items-end justify-between gap-3">
         <div className="flex flex-col gap-1">
           <h1 className="flex items-center gap-2 font-heading text-2xl font-semibold tracking-tight">
             <img
@@ -138,29 +138,31 @@ function HomePage() {
       </header>
       <CalendarCard>
         <CalendarToolbar controller={controller} />
-        <FullCalendar
-          controller={controller}
-          plugins={[dayGridPlugin, interactionPlugin, classicThemePlugin]}
-          initialView="dayGridMonth"
-          initialDate={initialDate}
-          locale={zhCnLocale}
-          firstDay={weekStart}
-          height="auto"
-          headerToolbar={false}
-          events={calendarEvents}
-          dayCellTopContent={renderDayCellTop}
-          dayCellClass={({ date }) => {
-            const classes = ["calendar-day-cell", "cursor-pointer"]
-            if (isWeekend(date)) classes.push("is-weekend")
-            if (favorites.has(formatDateValue(date)))
-              classes.push("is-favorite")
-            return classes.join(" ")
-          }}
-          dayHeaderClass={({ date }) => (isWeekend(date) ? "is-weekend" : "")}
-          dateClick={handleDateClick}
-          eventClick={handleEventClick}
-          datesSet={handleDatesSet}
-        />
+        <div className="min-h-0 flex-1">
+          <FullCalendar
+            controller={controller}
+            plugins={[dayGridPlugin, interactionPlugin, classicThemePlugin]}
+            initialView="dayGridMonth"
+            initialDate={initialDate}
+            locale={zhCnLocale}
+            firstDay={weekStart}
+            height="100%"
+            headerToolbar={false}
+            events={calendarEvents}
+            dayCellTopContent={renderDayCellTop}
+            dayCellClass={({ date }) => {
+              const classes = ["calendar-day-cell", "cursor-pointer"]
+              if (isWeekend(date)) classes.push("is-weekend")
+              if (favorites.has(formatDateValue(date)))
+                classes.push("is-favorite")
+              return classes.join(" ")
+            }}
+            dayHeaderClass={({ date }) => (isWeekend(date) ? "is-weekend" : "")}
+            dateClick={handleDateClick}
+            eventClick={handleEventClick}
+            datesSet={handleDatesSet}
+          />
+        </div>
       </CalendarCard>
     </div>
   )

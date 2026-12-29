@@ -141,6 +141,15 @@
 /* 手机端月视图为节假日/调休事件条预留足够高度，避免紧贴下一周日期 */
 @media (max-width: 639px) {
   div.calendar-day-cell {
-    min-height: 4.5rem !important;
+    min-height: clamp(3.25rem, 8svh, 4.5rem) !important;
+  }
+}
+
+/* 日视图时间刻度紧凑显示，让小屏下 24 小时适应视口高度 */
+@media (max-width: 639px), (max-height: 760px) {
+  .calendar-slot-header .calendar-slot-header-inner {
+    margin: 0 0.25rem;
+    font-size: 0.6875rem;
+    line-height: 0.875rem;
   }
 }

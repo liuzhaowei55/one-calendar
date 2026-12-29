@@ -84,7 +84,7 @@ export function CalendarToolbar({
   }
 
   return (
-    <div className="mb-4 flex items-center justify-between gap-2 sm:grid sm:grid-cols-[1fr_auto_1fr] sm:items-center sm:gap-3">
+    <div className="mb-3 flex shrink-0 items-center justify-between gap-2 sm:grid sm:grid-cols-[1fr_auto_1fr] sm:items-center sm:gap-3">
       <div className="flex items-center gap-1.5">
         <Button
           variant="outline"

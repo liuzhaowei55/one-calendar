@@ -91,8 +91,8 @@ function DayPage() {
   }
 
   return (
-    <div className="mx-auto flex min-h-svh w-full max-w-6xl flex-col gap-4 p-3 sm:gap-6 sm:p-6">
-      <header className="flex flex-wrap items-end justify-between gap-3">
+    <div className="mx-auto flex h-svh w-full max-w-6xl flex-col gap-3 overflow-hidden p-3 sm:gap-4 sm:p-6">
+      <header className="flex shrink-0 flex-wrap items-end justify-between gap-3">
         <div className="flex flex-col gap-1">
           <h1 className="font-heading text-2xl font-semibold tracking-tight">
             {formatted}
@@ -195,17 +195,24 @@ function DayPage() {
           prevLabel="前一天"
           nextLabel="后一天"
         />
-        <FullCalendar
-          controller={controller}
-          plugins={[timeGridPlugin, classicThemePlugin]}
-          initialView="timeGridDay"
-          initialDate={formatDateValue(date)}
-          locale={zhCnLocale}
-          firstDay={weekStart}
-          height="auto"
-          headerToolbar={false}
-          events={calendarEvents}
-        />
+        <div className="min-h-0 flex-1">
+          <FullCalendar
+            controller={controller}
+            plugins={[timeGridPlugin, classicThemePlugin]}
+            initialView="timeGridDay"
+            initialDate={formatDateValue(date)}
+            locale={zhCnLocale}
+            firstDay={weekStart}
+            height="100%"
+            expandRows
+            slotDuration="01:00:00"
+            slotMinHeight={0}
+            slotHeaderClass="calendar-slot-header"
+            slotHeaderInnerClass="calendar-slot-header-inner"
+            headerToolbar={false}
+            events={calendarEvents}
+          />
+        </div>
       </CalendarCard>
     </div>
   )
