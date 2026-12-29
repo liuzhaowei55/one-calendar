@@ -6,6 +6,7 @@ import classicThemePlugin from "@fullcalendar/react/themes/classic"
 import timeGridPlugin from "@fullcalendar/react/timegrid"
 import { Star } from "lucide-react"
 import { Button, buttonVariants } from "@/components/ui/button"
+import { Textarea } from "@/components/ui/textarea"
 import { useFavorites } from "@/hooks/use-favorites"
 import {
   formatDateValue,
@@ -153,13 +154,11 @@ function DayPage() {
                 <span className="font-medium">
                   {isFavorite ? "编辑备注" : "收藏备注"}
                 </span>
-                <textarea
+                <Textarea
                   value={noteDraft}
                   onChange={(event) => setNoteDraft(event.target.value)}
                   maxLength={200}
-                  rows={3}
                   placeholder="添加备注（可选）"
-                  className="w-full resize-none rounded-md border bg-background px-2 py-1.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 />
               </label>
               <div className="mt-3 flex justify-end gap-2">
