@@ -1,5 +1,6 @@
 import { useState } from "react"
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router"
+import { isWeekend } from "date-fns"
 import FullCalendar, {
   type DateClickInfo,
   type DatesSetInfo,
@@ -129,11 +130,14 @@ function HomePage() {
           height="auto"
           headerToolbar={false}
           dayCellTopContent={renderDayCellTop}
-          dayCellClass={({ date }) =>
-            favorites.has(formatDateValue(date))
-              ? "cursor-pointer is-favorite"
-              : "cursor-pointer"
-          }
+          dayCellClass={({ date }) => {
+            const classes = ["cursor-pointer"]
+            if (isWeekend(date)) classes.push("is-weekend")
+            if (favorites.has(formatDateValue(date)))
+              classes.push("is-favorite")
+            return classes.join(" ")
+          }}
+          dayHeaderClass={({ date }) => (isWeekend(date) ? "is-weekend" : "")}
           dateClick={handleDateClick}
           datesSet={handleDatesSet}
         />

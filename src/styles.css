@@ -128,3 +128,12 @@
     @apply font-sans;
   }
 }
+
+/* 周六、周日休息日使用浅色背景 */
+.is-weekend {
+  background-color: oklch(0.965 0 0);
+}
+
+.dark .is-weekend {
+  background-color: oklch(1 0 0 / 5%);
+}
