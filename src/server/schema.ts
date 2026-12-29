@@ -15,6 +15,7 @@ export const settings = sqliteTable("settings", {
   id: integer("id").primaryKey(),
   userId: text("user_id").notNull().default("local").unique(),
   weekStart: integer("week_start").notNull().default(0),
+  showHolidays: integer("show_holidays").notNull().default(1),
 })
 
 export type Settings = typeof settings.$inferSelect

@@ -26,6 +26,12 @@ export const favoritePatchSchema = z.object({
 
 export const weekStartSchema = z.union([z.literal(0), z.literal(1)])
 
-export const settingsPatchSchema = z.object({
-  weekStart: weekStartSchema,
-})
+export const settingsPatchSchema = z
+  .object({
+    weekStart: weekStartSchema.optional(),
+    showHolidays: z.boolean().optional(),
+  })
+  .refine(
+    (data) => data.weekStart !== undefined || data.showHolidays !== undefined,
+    "At least one setting is required"
+  )

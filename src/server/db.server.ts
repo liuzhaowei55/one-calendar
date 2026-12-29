@@ -82,26 +82,44 @@ const CURRENT_USER_ID = "local"
 
 export interface SettingsRecord {
   weekStart: 0 | 1
+  showHolidays: boolean
 }
+
+export type SettingsPatch = Partial<SettingsRecord>
 
 export function getSettings(userId: string = CURRENT_USER_ID): SettingsRecord {
   const row = db
-    .select({ weekStart: settings.weekStart })
+    .select({
+      weekStart: settings.weekStart,
+      showHolidays: settings.showHolidays,
+    })
     .from(settings)
     .where(eq(settings.userId, userId))
     .get()
-  return { weekStart: row?.weekStart === 1 ? 1 : 0 }
+  return {
+    weekStart: row?.weekStart === 1 ? 1 : 0,
+    showHolidays: row?.showHolidays !== 0,
+  }
 }
 
 export function updateSettings(
-  input: SettingsRecord,
+  input: SettingsPatch,
   userId: string = CURRENT_USER_ID
 ): SettingsRecord {
+  const current = getSettings(userId)
+  const next: SettingsRecord = {
+    weekStart: input.weekStart ?? current.weekStart,
+    showHolidays: input.showHolidays ?? current.showHolidays,
+  }
+  const values = {
+    weekStart: next.weekStart,
+    showHolidays: next.showHolidays ? 1 : 0,
+  }
   db.insert(settings)
-    .values({ userId, weekStart: input.weekStart })
+    .values({ userId, ...values })
     .onConflictDoUpdate({
       target: settings.userId,
-      set: { weekStart: input.weekStart },
+      set: values,
     })
     .run()
   return getSettings(userId)

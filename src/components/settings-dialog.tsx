@@ -1,8 +1,13 @@
 import { useEffect, useRef, useState } from "react"
 import { Settings } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { Checkbox } from "@/components/ui/checkbox"
 import { useSettings } from "@/hooks/use-settings"
-import { updateWeekStart, type WeekStart } from "@/lib/settings-store"
+import {
+  updateShowHolidays,
+  updateWeekStart,
+  type WeekStart,
+} from "@/lib/settings-store"
 
 const WEEK_START_OPTIONS: Array<{ value: WeekStart; label: string }> = [
   { value: 0, label: "周日" },
@@ -10,7 +15,7 @@ const WEEK_START_OPTIONS: Array<{ value: WeekStart; label: string }> = [
 ]
 
 export function SettingsDialog() {
-  const { weekStart } = useSettings()
+  const { weekStart, showHolidays } = useSettings()
   const [open, setOpen] = useState(false)
   const [pending, setPending] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -57,6 +62,19 @@ export function SettingsDialog() {
     }
   }
 
+  async function handleToggleShowHolidays(checked: boolean) {
+    if (checked === showHolidays) return
+    setPending(true)
+    setError(null)
+    try {
+      await updateShowHolidays(checked)
+    } catch {
+      setError("保存失败，请重试")
+    } finally {
+      setPending(false)
+    }
+  }
+
   return (
     <div ref={containerRef} className="relative">
       <Button
@@ -92,6 +110,22 @@ export function SettingsDialog() {
                 {option.label}
               </Button>
             ))}
+          </div>
+          <div className="mt-3 border-t pt-3">
+            <p className="text-sm font-medium">日历事件</p>
+            <div className="mt-2 flex items-center gap-2">
+              <Checkbox
+                id="show-holidays"
+                checked={showHolidays}
+                onCheckedChange={(checked) =>
+                  handleToggleShowHolidays(checked === true)
+                }
+                disabled={pending}
+              />
+              <label htmlFor="show-holidays" className="cursor-pointer text-sm">
+                显示节假日日历
+              </label>
+            </div>
           </div>
           {error && <p className="mt-2 text-sm text-destructive">{error}</p>}
         </dialog>

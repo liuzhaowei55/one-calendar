@@ -9,7 +9,7 @@
 - 月视图首页：农历/节气/节日、年月选择器、收藏星标、日期格点击进入日视图
 - 日视图 `/day/$date`：单日时间网格，支持收藏、取消收藏、编辑备注
 - 收藏列表 `/favorites`：展示所有收藏日期和备注
-- 设置弹窗：配置日历起始周（周日/周一），配置持久化到 SQLite
+- 设置弹窗：配置日历起始周（周日/周一）和“显示节假日日历”开关，配置持久化到 SQLite
 - 后端使用 SQLite + Drizzle ORM，接口参数和请求体使用 zod 校验
 
 ## 技术栈
@@ -94,7 +94,7 @@ public/                    # favicon、logo 与 manifest
 - 修改表结构流程：修改 `src/server/schema.ts` → 执行 `pnpm db:generate` → 检查生成的 SQL → 启动 dev 验证自动迁移
 - 现有表：
   - `favorites`：`date` 主键、`note`、`created_at`
-  - `settings`：单行设置，包含 `user_id`（当前占位 `"local"`）、`week_start`（0=周日，1=周一）
+  - `settings`：单行设置，包含 `user_id`（当前占位 `"local"`）、`week_start`（0=周日，1=周一）、`show_holidays`（1=显示节假日事件，0=隐藏）
 - `settings` 已预留 `user_id` 字段，后续接入账号体系时将 `db.server.ts` 中的 `CURRENT_USER_ID` 替换为当前登录用户 ID
 
 ### 日期处理
@@ -113,7 +113,7 @@ public/                    # favicon、logo 与 manifest
 - 所有日历视图统一使用 `CalendarCard` + `CalendarToolbar`，并关闭 FullCalendar 内置 `headerToolbar`；月视图启用年月选择器，日视图传 `showPicker={false}`。FullCalendar 主题 CSS 已集中在 `CalendarCard` 中引入，新页面不要重复引入或改用内置工具栏
 - 页面根容器使用 `h-svh overflow-hidden`，`CalendarCard` 纵向 flex 占满剩余高度，FullCalendar 使用 `height="100%"` 自适应视口，避免页面纵向滚动；日视图通过小时刻度让全天小时数适配高度
 - 月视图当前月份同步到 URL `?month=YYYY-MM`，从日视图返回时保留月份
-- 起始周由设置提供，通过 FullCalendar 的 `firstDay` 属性传入
+- 起始周由设置提供，通过 FullCalendar 的 `firstDay` 属性传入；节假日事件是否展示由设置 `showHolidays` 控制，关闭时向 `events` 传空数组
 
 ### 前端状态
 
