@@ -2,11 +2,13 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router"
 import FullCalendar, {
   type DateClickInfo,
   type DayCellInfo,
+  useCalendarController,
 } from "@fullcalendar/react"
 import dayGridPlugin from "@fullcalendar/react/daygrid"
 import interactionPlugin from "@fullcalendar/react/interaction"
 import zhCnLocale from "@fullcalendar/react/locales/zh-cn"
 import classicThemePlugin from "@fullcalendar/react/themes/classic"
+import { CalendarToolbar } from "@/components/calendar-toolbar"
 import { formatDateValue } from "@/lib/date"
 import { getLunarLabel } from "@/lib/lunar"
 
@@ -36,6 +38,7 @@ function renderDayCellTop({ date, text }: DayCellInfo) {
 
 function HomePage() {
   const navigate = useNavigate()
+  const controller = useCalendarController()
 
   function handleDateClick(info: DateClickInfo) {
     navigate({
@@ -53,16 +56,14 @@ function HomePage() {
         <p className="text-sm text-muted-foreground">月视图</p>
       </header>
       <div className="min-w-0 rounded-xl border bg-card p-4 text-card-foreground shadow-xs">
+        <CalendarToolbar controller={controller} />
         <FullCalendar
+          controller={controller}
           plugins={[dayGridPlugin, interactionPlugin, classicThemePlugin]}
           initialView="dayGridMonth"
           locale={zhCnLocale}
           height="auto"
-          headerToolbar={{
-            left: "prev,next today",
-            center: "title",
-            right: "dayGridMonth",
-          }}
+          headerToolbar={false}
           dayCellTopContent={renderDayCellTop}
           dayCellClass="cursor-pointer"
           dateClick={handleDateClick}
