@@ -11,8 +11,11 @@ import interactionPlugin from "@fullcalendar/react/interaction"
 import zhCnLocale from "@fullcalendar/react/locales/zh-cn"
 import classicThemePlugin from "@fullcalendar/react/themes/classic"
 import { CalendarToolbar } from "@/components/calendar-toolbar"
+import { useFavorites } from "@/hooks/use-favorites"
 import { formatDateValue, formatMonthValue, parseMonthValue } from "@/lib/date"
+import { isFavoriteDate } from "@/lib/favorites-store"
 import { getLunarLabel } from "@/lib/lunar"
+import { Star } from "lucide-react"
 
 import "@fullcalendar/react/skeleton.css"
 import "@fullcalendar/react/themes/classic/theme.css"
@@ -30,9 +33,18 @@ export const Route = createFileRoute("/")({
 
 function renderDayCellTop({ date, text }: DayCellInfo) {
   const lunar = getLunarLabel(date)
+  const favorite = isFavoriteDate(formatDateValue(date))
   return (
     <div className="flex w-full items-baseline justify-between gap-1">
-      <span>{text}</span>
+      <span className="flex items-center gap-1">
+        {favorite && (
+          <Star
+            aria-label="已收藏"
+            className="size-3 fill-amber-400 text-amber-400"
+          />
+        )}
+        <span>{text}</span>
+      </span>
       <span
         className={
           lunar.highlight
@@ -49,6 +61,7 @@ function renderDayCellTop({ date, text }: DayCellInfo) {
 function HomePage() {
   const navigate = useNavigate()
   const controller = useCalendarController()
+  const favorites = useFavorites()
   const { month } = Route.useSearch()
   const [initialDate] = useState(() => parseMonthValue(month) ?? undefined)
 
@@ -87,7 +100,11 @@ function HomePage() {
           height="auto"
           headerToolbar={false}
           dayCellTopContent={renderDayCellTop}
-          dayCellClass="cursor-pointer"
+          dayCellClass={({ date }) =>
+            favorites.has(formatDateValue(date))
+              ? "cursor-pointer is-favorite"
+              : "cursor-pointer"
+          }
           dateClick={handleDateClick}
           datesSet={handleDatesSet}
         />

@@ -14,3 +14,7 @@ todos.json
 
 # typescript
 *.tsbuildinfo
+
+# local data
+/data/*
+!/data/.gitkeep
