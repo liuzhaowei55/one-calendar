@@ -19,3 +19,7 @@ To use the components in your app, import them as follows:
 ```tsx
 import { Button } from "@/components/ui/button"
 ```
+
+## TODO
+
+- [ ] 新增事件页面：支持按分类查看事件，例如二十四节气、节假日等。
