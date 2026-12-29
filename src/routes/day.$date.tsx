@@ -4,20 +4,35 @@ import zhCnLocale from "@fullcalendar/react/locales/zh-cn"
 import classicThemePlugin from "@fullcalendar/react/themes/classic"
 import timeGridPlugin from "@fullcalendar/react/timegrid"
 import { buttonVariants } from "@/components/ui/button"
-import { formatDateValue, parseDateValue } from "@/lib/date"
+import {
+  formatDateValue,
+  formatMonthValue,
+  parseDateValue,
+  parseMonthValue,
+} from "@/lib/date"
 import { getLunarLabel } from "@/lib/lunar"
 
 import "@fullcalendar/react/skeleton.css"
 import "@fullcalendar/react/themes/classic/theme.css"
 import "@fullcalendar/react/themes/classic/palette.css"
 
-export const Route = createFileRoute("/day/$date")({ component: DayPage })
+type DaySearch = { month?: string }
+
+export const Route = createFileRoute("/day/$date")({
+  validateSearch: (search: Record<string, unknown>): DaySearch => {
+    const month = typeof search.month === "string" ? search.month : undefined
+    return { month: parseMonthValue(month) ? month : undefined }
+  },
+  component: DayPage,
+})
 
 function DayPage() {
   const { date: dateParam } = Route.useParams()
+  const { month } = Route.useSearch()
   const date = parseDateValue(dateParam)
   if (!date) throw notFound()
 
+  const backMonth = month ?? formatMonthValue(date)
   const lunar = getLunarLabel(date)
   const formatted = new Intl.DateTimeFormat("zh-CN", {
     dateStyle: "full",
@@ -34,6 +49,7 @@ function DayPage() {
         </div>
         <Link
           to="/"
+          search={{ month: backMonth }}
           className={buttonVariants({ variant: "outline", size: "sm" })}
         >
           返回月视图

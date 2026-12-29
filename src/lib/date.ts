@@ -24,3 +24,22 @@ export function parseDateValue(value: string) {
 
   return date
 }
+
+export function formatMonthValue(date: Date) {
+  const year = date.getFullYear()
+  const month = String(date.getMonth() + 1).padStart(2, "0")
+  return `${year}-${month}`
+}
+
+export function parseMonthValue(value: string | undefined) {
+  if (!value) return null
+
+  const match = /^(\d{4})-(\d{2})$/.exec(value)
+  if (!match) return null
+
+  const year = Number(match[1])
+  const month = Number(match[2])
+  if (month < 1 || month > 12) return null
+
+  return new Date(year, month - 1, 1)
+}

@@ -1,6 +1,8 @@
+import { useState } from "react"
 import { createFileRoute, useNavigate } from "@tanstack/react-router"
 import FullCalendar, {
   type DateClickInfo,
+  type DatesSetInfo,
   type DayCellInfo,
   useCalendarController,
 } from "@fullcalendar/react"
@@ -9,14 +11,22 @@ import interactionPlugin from "@fullcalendar/react/interaction"
 import zhCnLocale from "@fullcalendar/react/locales/zh-cn"
 import classicThemePlugin from "@fullcalendar/react/themes/classic"
 import { CalendarToolbar } from "@/components/calendar-toolbar"
-import { formatDateValue } from "@/lib/date"
+import { formatDateValue, formatMonthValue, parseMonthValue } from "@/lib/date"
 import { getLunarLabel } from "@/lib/lunar"
 
 import "@fullcalendar/react/skeleton.css"
 import "@fullcalendar/react/themes/classic/theme.css"
 import "@fullcalendar/react/themes/classic/palette.css"
 
-export const Route = createFileRoute("/")({ component: HomePage })
+type HomeSearch = { month?: string }
+
+export const Route = createFileRoute("/")({
+  validateSearch: (search: Record<string, unknown>): HomeSearch => {
+    const month = typeof search.month === "string" ? search.month : undefined
+    return { month: parseMonthValue(month) ? month : undefined }
+  },
+  component: HomePage,
+})
 
 function renderDayCellTop({ date, text }: DayCellInfo) {
   const lunar = getLunarLabel(date)
@@ -39,12 +49,23 @@ function renderDayCellTop({ date, text }: DayCellInfo) {
 function HomePage() {
   const navigate = useNavigate()
   const controller = useCalendarController()
+  const { month } = Route.useSearch()
+  const [initialDate] = useState(() => parseMonthValue(month) ?? undefined)
 
   function handleDateClick(info: DateClickInfo) {
+    const anchor = controller.view?.currentStart ?? info.date
     navigate({
       to: "/day/$date",
       params: { date: formatDateValue(info.date) },
+      search: { month: formatMonthValue(anchor) },
     })
+  }
+
+  function handleDatesSet(info: DatesSetInfo) {
+    const visibleMonth = formatMonthValue(info.view.currentStart)
+    if (visibleMonth !== month) {
+      navigate({ to: "/", search: { month: visibleMonth }, replace: true })
+    }
   }
 
   return (
@@ -61,12 +82,14 @@ function HomePage() {
           controller={controller}
           plugins={[dayGridPlugin, interactionPlugin, classicThemePlugin]}
           initialView="dayGridMonth"
+          initialDate={initialDate}
           locale={zhCnLocale}
           height="auto"
           headerToolbar={false}
           dayCellTopContent={renderDayCellTop}
           dayCellClass="cursor-pointer"
           dateClick={handleDateClick}
+          datesSet={handleDatesSet}
         />
       </div>
     </div>
