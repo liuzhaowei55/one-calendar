@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react"
 import type { CalendarController } from "@fullcalendar/react"
+import { getMonth, getYear, set } from "date-fns"
 import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react"
 import { Button } from "@/components/ui/button"
 
@@ -17,14 +18,14 @@ export function CalendarToolbar({
 }) {
   const [open, setOpen] = useState(false)
   const [mode, setMode] = useState<"month" | "year">("month")
-  const [pickerYear, setPickerYear] = useState(() => new Date().getFullYear())
+  const [pickerYear, setPickerYear] = useState(() => getYear(new Date()))
   const [yearPageStart, setYearPageStart] = useState(() =>
-    toYearPageStart(new Date().getFullYear())
+    toYearPageStart(getYear(new Date()))
   )
   const pickerRef = useRef<HTMLDivElement>(null)
   const currentDate = controller.getDate()
-  const currentYear = currentDate?.getFullYear()
-  const currentMonth = currentDate?.getMonth()
+  const currentYear = currentDate ? getYear(currentDate) : undefined
+  const currentMonth = currentDate ? getMonth(currentDate) : undefined
   const title = controller.view?.title
 
   useEffect(() => {
@@ -53,7 +54,7 @@ export function CalendarToolbar({
 
   function togglePicker() {
     if (!open) {
-      const year = currentYear ?? new Date().getFullYear()
+      const year = currentYear ?? getYear(new Date())
       setPickerYear(year)
       setYearPageStart(toYearPageStart(year))
       setMode("month")
@@ -72,7 +73,7 @@ export function CalendarToolbar({
   }
 
   function selectMonth(month: number) {
-    controller.gotoDate(new Date(pickerYear, month, 1))
+    controller.gotoDate(set(new Date(), { year: pickerYear, month, date: 1 }))
     setOpen(false)
   }
 

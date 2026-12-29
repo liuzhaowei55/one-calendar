@@ -1,45 +1,25 @@
+import { format, isValid, parse } from "date-fns"
+
+const DATE_PATTERN = "yyyy-MM-dd"
+
 export function formatDateValue(date: Date) {
-  const year = date.getFullYear()
-  const month = String(date.getMonth() + 1).padStart(2, "0")
-  const day = String(date.getDate()).padStart(2, "0")
-  return `${year}-${month}-${day}`
+  return format(date, DATE_PATTERN)
 }
 
 export function parseDateValue(value: string) {
-  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value)
-  if (!match) return null
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return null
 
-  const year = Number(match[1])
-  const month = Number(match[2])
-  const day = Number(match[3])
-  const date = new Date(year, month - 1, day)
-
-  if (
-    date.getFullYear() !== year ||
-    date.getMonth() !== month - 1 ||
-    date.getDate() !== day
-  ) {
-    return null
-  }
-
-  return date
+  const date = parse(value, DATE_PATTERN, new Date())
+  return isValid(date) ? date : null
 }
 
 export function formatMonthValue(date: Date) {
-  const year = date.getFullYear()
-  const month = String(date.getMonth() + 1).padStart(2, "0")
-  return `${year}-${month}`
+  return format(date, "yyyy-MM")
 }
 
 export function parseMonthValue(value: string | undefined) {
-  if (!value) return null
+  if (!value || !/^\d{4}-\d{2}$/.test(value)) return null
 
-  const match = /^(\d{4})-(\d{2})$/.exec(value)
-  if (!match) return null
-
-  const year = Number(match[1])
-  const month = Number(match[2])
-  if (month < 1 || month > 12) return null
-
-  return new Date(year, month - 1, 1)
+  const date = parse(`${value}-01`, DATE_PATTERN, new Date())
+  return isValid(date) ? date : null
 }

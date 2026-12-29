@@ -1,3 +1,5 @@
+import { format } from "date-fns"
+import { zhCN } from "date-fns/locale"
 import { Link, createFileRoute } from "@tanstack/react-router"
 import { ArrowLeft, ChevronRight, Star } from "lucide-react"
 import { buttonVariants } from "@/components/ui/button"
@@ -56,9 +58,7 @@ function FavoritesPage() {
                   <span className="flex flex-wrap items-center gap-2">
                     <Star className="size-4 fill-amber-400 text-amber-400" />
                     <span className="font-medium">
-                      {new Intl.DateTimeFormat("zh-CN", {
-                        dateStyle: "full",
-                      }).format(date)}
+                      {format(date, "yyyy年M月d日 EEEE", { locale: zhCN })}
                     </span>
                     <span className="text-sm text-muted-foreground">
                       {getLunarLabel(date).text}

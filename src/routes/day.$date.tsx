@@ -1,5 +1,7 @@
 import { useState } from "react"
 import { Link, createFileRoute, notFound } from "@tanstack/react-router"
+import { format } from "date-fns"
+import { zhCN } from "date-fns/locale"
 import FullCalendar from "@fullcalendar/react"
 import zhCnLocale from "@fullcalendar/react/locales/zh-cn"
 import classicThemePlugin from "@fullcalendar/react/themes/classic"
@@ -47,9 +49,7 @@ function DayPage() {
   const favoriteNote = favorites.get(dateKey) ?? ""
   const backMonth = month ?? formatMonthValue(date)
   const lunar = getLunarLabel(date)
-  const formatted = new Intl.DateTimeFormat("zh-CN", {
-    dateStyle: "full",
-  }).format(date)
+  const formatted = format(date, "yyyy年M月d日 EEEE", { locale: zhCN })
 
   function openFavoriteEditor() {
     setNoteDraft(isFavorite ? favoriteNote : "")
