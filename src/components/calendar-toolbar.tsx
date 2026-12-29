@@ -13,8 +13,14 @@ function toYearPageStart(year: number) {
 
 export function CalendarToolbar({
   controller,
+  showPicker = true,
+  prevLabel = "上一月",
+  nextLabel = "下一月",
 }: {
   controller: CalendarController
+  showPicker?: boolean
+  prevLabel?: string
+  nextLabel?: string
 }) {
   const [open, setOpen] = useState(false)
   const [mode, setMode] = useState<"month" | "year">("month")
@@ -78,12 +84,12 @@ export function CalendarToolbar({
   }
 
   return (
-    <div className="mb-4 grid grid-cols-[1fr_auto_1fr] items-center gap-3">
+    <div className="mb-4 flex items-center justify-between gap-2 sm:grid sm:grid-cols-[1fr_auto_1fr] sm:items-center sm:gap-3">
       <div className="flex items-center gap-1.5">
         <Button
           variant="outline"
           size="icon-sm"
-          aria-label="上一月"
+          aria-label={prevLabel}
           onClick={() => controller.prev()}
         >
           <ChevronLeft />
@@ -91,7 +97,7 @@ export function CalendarToolbar({
         <Button
           variant="outline"
           size="icon-sm"
-          aria-label="下一月"
+          aria-label={nextLabel}
           onClick={() => controller.next()}
         >
           <ChevronRight />
@@ -104,27 +110,35 @@ export function CalendarToolbar({
           今天
         </Button>
       </div>
-      <div ref={pickerRef} className="relative">
-        <Button
-          variant="ghost"
-          size="lg"
-          className="font-heading text-xl font-bold"
-          onClick={togglePicker}
-          aria-haspopup="dialog"
-          aria-expanded={open}
-        >
-          {title ?? "…"}
-          <ChevronDown
-            className={
-              open ? "rotate-180 transition-transform" : "transition-transform"
-            }
-          />
-        </Button>
-        {open && (
+      <div ref={pickerRef} className="relative min-w-0">
+        {showPicker ? (
+          <Button
+            variant="ghost"
+            size="lg"
+            className="max-w-full px-2 font-heading text-lg font-bold sm:px-4 sm:text-xl"
+            onClick={togglePicker}
+            aria-haspopup="dialog"
+            aria-expanded={open}
+          >
+            <span className="truncate">{title ?? "…"}</span>
+            <ChevronDown
+              className={
+                open
+                  ? "rotate-180 transition-transform"
+                  : "transition-transform"
+              }
+            />
+          </Button>
+        ) : (
+          <span className="block max-w-full truncate px-2 py-1.5 font-heading text-lg font-bold sm:px-4 sm:text-xl">
+            {title ?? "…"}
+          </span>
+        )}
+        {showPicker && open && (
           <dialog
             open
             aria-label="选择年月"
-            className="absolute top-full left-1/2 z-20 m-0 mt-2 w-64 -translate-x-1/2 rounded-xl border bg-popover p-3 text-popover-foreground shadow-md"
+            className="absolute top-full right-0 z-20 m-0 mt-2 w-60 rounded-xl border bg-popover p-3 text-popover-foreground shadow-md sm:left-1/2 sm:w-64 sm:-translate-x-1/2"
           >
             <div className="mb-2 flex items-center justify-between">
               {mode === "month" ? (

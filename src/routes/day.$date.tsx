@@ -2,14 +2,17 @@ import { useState } from "react"
 import { Link, createFileRoute, notFound } from "@tanstack/react-router"
 import { format } from "date-fns"
 import { zhCN } from "date-fns/locale"
-import FullCalendar from "@fullcalendar/react"
+import FullCalendar, { useCalendarController } from "@fullcalendar/react"
 import zhCnLocale from "@fullcalendar/react/locales/zh-cn"
 import classicThemePlugin from "@fullcalendar/react/themes/classic"
 import timeGridPlugin from "@fullcalendar/react/timegrid"
 import { Star } from "lucide-react"
+import { CalendarCard } from "@/components/calendar-card"
+import { CalendarToolbar } from "@/components/calendar-toolbar"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
 import { useFavorites } from "@/hooks/use-favorites"
+import { useSettings } from "@/hooks/use-settings"
 import {
   formatDateValue,
   formatMonthValue,
@@ -18,10 +21,6 @@ import {
 } from "@/lib/date"
 import { toggleFavorite, updateFavoriteNote } from "@/lib/favorites-store"
 import { getLunarLabel } from "@/lib/lunar"
-
-import "@fullcalendar/react/skeleton.css"
-import "@fullcalendar/react/themes/classic/theme.css"
-import "@fullcalendar/react/themes/classic/palette.css"
 
 type DaySearch = { month?: string }
 
@@ -36,7 +35,9 @@ export const Route = createFileRoute("/day/$date")({
 function DayPage() {
   const { date: dateParam } = Route.useParams()
   const { month } = Route.useSearch()
+  const controller = useCalendarController()
   const favorites = useFavorites()
+  const { weekStart } = useSettings()
   const [pending, setPending] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [editorOpen, setEditorOpen] = useState(false)
@@ -89,7 +90,7 @@ function DayPage() {
   }
 
   return (
-    <div className="mx-auto flex min-h-svh w-full max-w-6xl flex-col gap-6 p-6">
+    <div className="mx-auto flex min-h-svh w-full max-w-6xl flex-col gap-4 p-3 sm:gap-6 sm:p-6">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div className="flex flex-col gap-1">
           <h1 className="font-heading text-2xl font-semibold tracking-tight">
@@ -186,20 +187,24 @@ function DayPage() {
           )}
         </div>
       </header>
-      <div className="min-w-0 rounded-xl border bg-card p-4 text-card-foreground shadow-xs">
+      <CalendarCard>
+        <CalendarToolbar
+          controller={controller}
+          showPicker={false}
+          prevLabel="前一天"
+          nextLabel="后一天"
+        />
         <FullCalendar
+          controller={controller}
           plugins={[timeGridPlugin, classicThemePlugin]}
           initialView="timeGridDay"
           initialDate={formatDateValue(date)}
           locale={zhCnLocale}
+          firstDay={weekStart}
           height="auto"
-          headerToolbar={{
-            left: "prev,next today",
-            center: "title",
-            right: "timeGridDay",
-          }}
+          headerToolbar={false}
         />
-      </div>
+      </CalendarCard>
     </div>
   )
 }
