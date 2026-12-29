@@ -41,6 +41,9 @@ importers:
       lucide-react:
         specifier: ^1.96.0
         version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
+      lunar-typescript:
+        specifier: ^1.9.0
+        version: 1.9.0
       react:
         specifier: ^19.3.1
         version: 19.3.1
@@ -2130,6 +2133,9 @@ packages:
     peerDependenciesMeta:
       '@types/react':
         optional: true
+
+  lunar-typescript@1.9.0:
+    resolution: {integrity: sha512-HPQHjzeD5yz/Qwexfd2VOOYz96s2Rw+0WUIYpEnbGEg10qlI3qdZ1Wfr9s/2XHcbjJUrIIMcx5dMt3hwB32ZxQ==}
 
   magic-string@0.30.21:
     resolution: {integrity: sha512-vd2F4YUyEXKGcLHoq+TEyCjxueSeHnFxyyjNp80yg0XV4vUhnDer/lvvlqM/arB5bXQN5K2/3oinyCRyx8T2CQ==}
@@ -4520,6 +4526,8 @@ snapshots:
       react: 19.3.1
     optionalDependencies:
       '@types/react': 19.3.4
+
+  lunar-typescript@1.9.0: {}
 
   magic-string@0.30.21:
     dependencies:

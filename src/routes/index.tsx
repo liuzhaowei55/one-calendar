@@ -1,14 +1,47 @@
 import { createFileRoute } from "@tanstack/react-router"
-import FullCalendar from "@fullcalendar/react"
+import FullCalendar, { type DayCellInfo } from "@fullcalendar/react"
 import dayGridPlugin from "@fullcalendar/react/daygrid"
 import zhCnLocale from "@fullcalendar/react/locales/zh-cn"
 import classicThemePlugin from "@fullcalendar/react/themes/classic"
+import { Solar } from "lunar-typescript"
 
 import "@fullcalendar/react/skeleton.css"
 import "@fullcalendar/react/themes/classic/theme.css"
 import "@fullcalendar/react/themes/classic/palette.css"
 
 export const Route = createFileRoute("/")({ component: HomePage })
+
+function getLunarLabel(date: DayCellInfo["date"]) {
+  const solar = Solar.fromDate(date)
+  const lunar = solar.getLunar()
+  const festival = lunar.getFestivals()[0] ?? solar.getFestivals()[0]
+  const jieQi = lunar.getJieQi()
+
+  if (festival) return { text: festival, highlight: true }
+  if (jieQi) return { text: jieQi, highlight: true }
+  if (lunar.getDay() === 1) {
+    return { text: `${lunar.getMonthInChinese()}月`, highlight: false }
+  }
+  return { text: lunar.getDayInChinese(), highlight: false }
+}
+
+function renderDayCellTop({ date, text }: DayCellInfo) {
+  const lunar = getLunarLabel(date)
+  return (
+    <div className="flex w-full items-baseline justify-between gap-1">
+      <span>{text}</span>
+      <span
+        className={
+          lunar.highlight
+            ? "text-xs text-primary"
+            : "text-xs text-muted-foreground"
+        }
+      >
+        {lunar.text}
+      </span>
+    </div>
+  )
+}
 
 function HomePage() {
   return (
@@ -30,6 +63,7 @@ function HomePage() {
             center: "title",
             right: "dayGridMonth",
           }}
+          dayCellTopContent={renderDayCellTop}
         />
       </div>
     </div>
