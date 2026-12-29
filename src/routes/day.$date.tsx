@@ -105,26 +105,16 @@ function DayPage() {
         </div>
         <div className="relative flex items-center gap-2">
           {isFavorite ? (
-            <>
-              <Button
-                variant="default"
-                size="sm"
-                onClick={handleRemoveFavorite}
-                disabled={pending}
-                aria-pressed
-              >
-                <Star className="fill-current" />
-                已收藏
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={openFavoriteEditor}
-                disabled={pending}
-              >
-                编辑备注
-              </Button>
-            </>
+            <Button
+              variant="default"
+              size="sm"
+              onClick={openFavoriteEditor}
+              disabled={pending}
+              aria-pressed
+            >
+              <Star className="fill-current" />
+              已收藏
+            </Button>
           ) : (
             <Button
               variant="outline"
@@ -161,22 +151,36 @@ function DayPage() {
                   placeholder="添加备注（可选）"
                 />
               </label>
-              <div className="mt-3 flex justify-end gap-2">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => setEditorOpen(false)}
-                  disabled={pending}
-                >
-                  取消
-                </Button>
-                <Button
-                  size="sm"
-                  onClick={handleSaveFavorite}
-                  disabled={pending}
-                >
-                  {isFavorite ? "保存" : "确认收藏"}
-                </Button>
+              <div className="mt-3 flex items-center justify-between gap-2">
+                {isFavorite ? (
+                  <Button
+                    variant="destructive"
+                    size="sm"
+                    onClick={handleRemoveFavorite}
+                    disabled={pending}
+                  >
+                    取消收藏
+                  </Button>
+                ) : (
+                  <span />
+                )}
+                <div className="flex items-center gap-2">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setEditorOpen(false)}
+                    disabled={pending}
+                  >
+                    取消
+                  </Button>
+                  <Button
+                    size="sm"
+                    onClick={handleSaveFavorite}
+                    disabled={pending}
+                  >
+                    {isFavorite ? "保存" : "确认收藏"}
+                  </Button>
+                </div>
               </div>
             </dialog>
           )}
