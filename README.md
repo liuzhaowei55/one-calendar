@@ -1,24 +1,35 @@
-# TanStack Start + shadcn/ui
+# One Calendar
 
-This is a template for a new TanStack Start project with React, TypeScript, and shadcn/ui.
+一个基于 TanStack Start 的日历应用，支持农历、二十四节气与节日、中国大陆节假日与调休，以及日期收藏和备注。
 
-## Adding components
+## 功能
 
-To add components to your app, run the following command:
+- **月视图首页**：展示公历、农历、节气/节日、节假日与调休事件，支持年月选择和周末/休息日区分
+- **日视图**：点击日期进入单日时间网格，支持收藏、取消收藏和编辑备注
+- **收藏列表**：集中查看所有收藏日期及备注
+- **日历设置**：可配置每周起始日（周日/周一）和是否显示节假日日历，设置持久化到 SQLite
+
+## 快速开始
 
 ```bash
-npx shadcn@latest add button
+pnpm install
+pnpm dev
 ```
 
-This will place the ui components in the `components` directory.
+打开 [http://localhost:3000](http://localhost:3000)。首次访问时会在 `data/one-calendar.db` 自动创建本地数据库并执行迁移。
 
-## Using components
+## 常用命令
 
-To use the components in your app, import them as follows:
+| 命令             | 说明                        |
+| ---------------- | --------------------------- |
+| `pnpm dev`       | 启动开发服务器（端口 3000） |
+| `pnpm build`     | 生产构建                    |
+| `pnpm preview`   | 预览生产构建                |
+| `pnpm typecheck` | TypeScript 类型检查         |
+| `pnpm lint`      | 运行 oxlint                 |
+| `pnpm fmt`       | 运行 oxfmt 格式化           |
 
-```tsx
-import { Button } from "@/components/ui/button"
-```
+更多开发约定、目录结构和实现注意事项见 `AGENTS.md`。
 
 ## TODO
 

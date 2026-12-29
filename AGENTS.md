@@ -1,6 +1,6 @@
 # AGENTS.md
 
-本文件面向参与 `one-calendar` 开发的 AI Agent 和开发者，说明项目结构、命令约定与实现注意事项。
+本文件面向参与 `one-calendar` 开发的 AI Agent 和开发者，说明项目结构、命令约定与实现注意事项；面向用户的功能介绍与启动说明见 `README.md`。
 
 ## 项目概览
 
@@ -38,14 +38,6 @@ pnpm generate-routes  # 重新生成 src/routeTree.gen.ts
 pnpm db:generate      # 根据 src/server/schema.ts 生成 Drizzle 迁移
 ```
 
-安装 shadcn 组件使用：
-
-```bash
-pnpm dlx shadcn@latest add <component>
-```
-
-新增 shadcn 组件后的说明：`src/components/ui/**` 已被 oxlint 和 oxfmt 忽略，不要手动改写生成的 UI 基础组件。
-
 提交前 lefthook 会自动执行 oxlint、oxfmt 检查和 commitlint，提交信息需遵循 Conventional Commits。
 
 ## 目录结构
@@ -55,7 +47,7 @@ src/
   components/
     calendar-card.tsx     # 统一的日历卡片容器与主题 CSS
     calendar-toolbar.tsx   # 统一的日历工具栏与年月选择器
-    settings-dialog.tsx    # 起始周设置弹窗
+    settings-dialog.tsx    # 日历设置弹窗（起始周、节假日显示）
     ui/                    # shadcn 基础组件（lint/format 忽略）
   hooks/
     use-favorites.ts       # 收藏状态订阅
@@ -86,6 +78,15 @@ public/                    # favicon、logo 与 manifest
 ```
 
 ## 关键约定
+
+### UI 组件
+
+- 安装 shadcn 组件：`pnpm dlx shadcn@latest add <component>`
+- 组件生成在 `src/components/ui/`，通过 `@/components/ui/<component>` 导入，例如：
+  ```tsx
+  import { Button } from "@/components/ui/button"
+  ```
+- `src/components/ui/**` 已被 oxlint 和 oxfmt 忽略，不要手动改写生成的 UI 基础组件
 
 ### 数据库
 
