@@ -13,7 +13,7 @@ import {
   parseDateValue,
   parseMonthValue,
 } from "@/lib/date"
-import { toggleFavorite } from "@/lib/favorites-store"
+import { toggleFavorite, updateFavoriteNote } from "@/lib/favorites-store"
 import { getLunarLabel } from "@/lib/lunar"
 
 import "@fullcalendar/react/skeleton.css"
@@ -36,22 +36,50 @@ function DayPage() {
   const favorites = useFavorites()
   const [pending, setPending] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [editorOpen, setEditorOpen] = useState(false)
+  const [noteDraft, setNoteDraft] = useState("")
   const date = parseDateValue(dateParam)
   if (!date) throw notFound()
 
   const dateKey = formatDateValue(date)
   const isFavorite = favorites.has(dateKey)
+  const favoriteNote = favorites.get(dateKey) ?? ""
   const backMonth = month ?? formatMonthValue(date)
   const lunar = getLunarLabel(date)
   const formatted = new Intl.DateTimeFormat("zh-CN", {
     dateStyle: "full",
   }).format(date)
 
-  async function handleToggleFavorite() {
+  function openFavoriteEditor() {
+    setNoteDraft(isFavorite ? favoriteNote : "")
+    setError(null)
+    setEditorOpen(true)
+  }
+
+  async function handleRemoveFavorite() {
     setPending(true)
     setError(null)
     try {
-      await toggleFavorite(dateKey, !isFavorite)
+      await toggleFavorite(dateKey, false)
+      setEditorOpen(false)
+    } catch {
+      setError("操作失败，请重试")
+    } finally {
+      setPending(false)
+    }
+  }
+
+  async function handleSaveFavorite() {
+    const note = noteDraft.trim()
+    setPending(true)
+    setError(null)
+    try {
+      if (isFavorite) {
+        await updateFavoriteNote(dateKey, note)
+      } else {
+        await toggleFavorite(dateKey, true, note)
+      }
+      setEditorOpen(false)
     } catch {
       setError("操作失败，请重试")
     } finally {
@@ -67,19 +95,47 @@ function DayPage() {
             {formatted}
           </h1>
           <p className="text-sm text-muted-foreground">{lunar.text} · 日视图</p>
+          {favoriteNote && (
+            <p className="text-sm text-muted-foreground">
+              备注：{favoriteNote}
+            </p>
+          )}
           {error && <p className="text-sm text-destructive">{error}</p>}
         </div>
-        <div className="flex items-center gap-2">
-          <Button
-            variant={isFavorite ? "default" : "outline"}
-            size="sm"
-            onClick={handleToggleFavorite}
-            disabled={pending}
-            aria-pressed={isFavorite}
-          >
-            <Star className={isFavorite ? "fill-current" : undefined} />
-            {isFavorite ? "已收藏" : "收藏"}
-          </Button>
+        <div className="relative flex items-center gap-2">
+          {isFavorite ? (
+            <>
+              <Button
+                variant="default"
+                size="sm"
+                onClick={handleRemoveFavorite}
+                disabled={pending}
+                aria-pressed
+              >
+                <Star className="fill-current" />
+                已收藏
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={openFavoriteEditor}
+                disabled={pending}
+              >
+                编辑备注
+              </Button>
+            </>
+          ) : (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={openFavoriteEditor}
+              disabled={pending}
+              aria-pressed={false}
+            >
+              <Star />
+              收藏
+            </Button>
+          )}
           <Link
             to="/"
             search={{ month: backMonth }}
@@ -87,6 +143,44 @@ function DayPage() {
           >
             返回月视图
           </Link>
+          {editorOpen && (
+            <dialog
+              open
+              aria-label="收藏备注"
+              className="absolute top-full right-0 z-20 m-0 mt-2 w-72 rounded-xl border bg-popover p-3 text-popover-foreground shadow-md"
+            >
+              <label className="flex flex-col gap-1.5 text-sm">
+                <span className="font-medium">
+                  {isFavorite ? "编辑备注" : "收藏备注"}
+                </span>
+                <textarea
+                  value={noteDraft}
+                  onChange={(event) => setNoteDraft(event.target.value)}
+                  maxLength={200}
+                  rows={3}
+                  placeholder="添加备注（可选）"
+                  className="w-full resize-none rounded-md border bg-background px-2 py-1.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                />
+              </label>
+              <div className="mt-3 flex justify-end gap-2">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setEditorOpen(false)}
+                  disabled={pending}
+                >
+                  取消
+                </Button>
+                <Button
+                  size="sm"
+                  onClick={handleSaveFavorite}
+                  disabled={pending}
+                >
+                  {isFavorite ? "保存" : "确认收藏"}
+                </Button>
+              </div>
+            </dialog>
+          )}
         </div>
       </header>
       <div className="min-w-0 rounded-xl border bg-card p-4 text-card-foreground shadow-xs">

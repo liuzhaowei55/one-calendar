@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { createFileRoute, useNavigate } from "@tanstack/react-router"
+import { Link, createFileRoute, useNavigate } from "@tanstack/react-router"
 import FullCalendar, {
   type DateClickInfo,
   type DatesSetInfo,
@@ -11,6 +11,7 @@ import interactionPlugin from "@fullcalendar/react/interaction"
 import zhCnLocale from "@fullcalendar/react/locales/zh-cn"
 import classicThemePlugin from "@fullcalendar/react/themes/classic"
 import { CalendarToolbar } from "@/components/calendar-toolbar"
+import { buttonVariants } from "@/components/ui/button"
 import { useFavorites } from "@/hooks/use-favorites"
 import { formatDateValue, formatMonthValue, parseMonthValue } from "@/lib/date"
 import { isFavoriteDate } from "@/lib/favorites-store"
@@ -83,11 +84,25 @@ function HomePage() {
 
   return (
     <div className="mx-auto flex min-h-svh w-full max-w-6xl flex-col gap-6 p-6">
-      <header className="flex flex-col gap-1">
-        <h1 className="font-heading text-2xl font-semibold tracking-tight">
-          One Calendar
-        </h1>
-        <p className="text-sm text-muted-foreground">月视图</p>
+      <header className="flex flex-wrap items-end justify-between gap-3">
+        <div className="flex flex-col gap-1">
+          <h1 className="font-heading text-2xl font-semibold tracking-tight">
+            One Calendar
+          </h1>
+          <p className="text-sm text-muted-foreground">月视图</p>
+        </div>
+        <Link
+          to="/favorites"
+          className={buttonVariants({ variant: "outline", size: "sm" })}
+        >
+          <Star className="fill-amber-400 text-amber-400" />
+          收藏日期
+          {favorites.size > 0 && (
+            <span className="rounded-full bg-muted px-1.5 text-xs text-muted-foreground">
+              {favorites.size}
+            </span>
+          )}
+        </Link>
       </header>
       <div className="min-w-0 rounded-xl border bg-card p-4 text-card-foreground shadow-xs">
         <CalendarToolbar controller={controller} />
