@@ -86,7 +86,14 @@ function HomePage() {
     <div className="mx-auto flex min-h-svh w-full max-w-6xl flex-col gap-6 p-6">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div className="flex flex-col gap-1">
-          <h1 className="font-heading text-2xl font-semibold tracking-tight">
+          <h1 className="flex items-center gap-2 font-heading text-2xl font-semibold tracking-tight">
+            <img
+              src="/logo-mark.png"
+              alt=""
+              width={32}
+              height={32}
+              className="size-8 shrink-0"
+            />
             One Calendar
           </h1>
           <p className="text-sm text-muted-foreground">月视图</p>
