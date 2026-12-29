@@ -75,6 +75,7 @@ src/
 drizzle/                   # 迁移 SQL 与 meta snapshot
 data/                      # 本地 SQLite 数据（gitignore，保留 .gitkeep）
 public/                    # favicon、logo 与 manifest
+docs/                      # 开发规范与专项文档
 ```
 
 ## 关键约定
@@ -109,6 +110,7 @@ public/                    # favicon、logo 与 manifest
 
 ### FullCalendar
 
+- 使用前必须阅读 `docs/fullcalendar.md`，修改日历相关代码需遵循其中的 FullCalendar v7 使用规范与检查清单
 - 使用 `@fullcalendar/react@7`，插件通过子路径导入（如 `@fullcalendar/react/daygrid`、`@fullcalendar/react/timegrid`、`@fullcalendar/react/interaction`、`@fullcalendar/react/themes/classic`）
 - 月视图通过 `useCalendarController()` + 自定义 `CalendarToolbar` 控制
 - 所有日历视图统一使用 `CalendarCard` + `CalendarToolbar`，并关闭 FullCalendar 内置 `headerToolbar`；月视图启用年月选择器，日视图传 `showPicker={false}`。FullCalendar 主题 CSS 已集中在 `CalendarCard` 中引入，新页面不要重复引入或改用内置工具栏
