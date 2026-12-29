@@ -23,3 +23,9 @@ export const favoritePutSchema = z.object({
 export const favoritePatchSchema = z.object({
   note: noteSchema,
 })
+
+export const weekStartSchema = z.union([z.literal(0), z.literal(1)])
+
+export const settingsPatchSchema = z.object({
+  weekStart: weekStartSchema,
+})

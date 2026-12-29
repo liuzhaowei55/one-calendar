@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as FavoritesRouteImport } from './routes/favorites'
 import { Route as ApiFavoritesRouteImport } from './routes/api/favorites'
+import { Route as ApiSettingsRouteImport } from './routes/api/settings'
 import { Route as DayDateRouteImport } from './routes/day.$date'
 import { Route as ApiFavoritesDateRouteImport } from './routes/api/favorites.$date'
 
@@ -30,6 +31,11 @@ const ApiFavoritesRoute = ApiFavoritesRouteImport.update({
   path: '/api/favorites',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiSettingsRoute = ApiSettingsRouteImport.update({
+  id: '/api/settings',
+  path: '/api/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DayDateRoute = DayDateRouteImport.update({
   id: '/day/$date',
   path: '/day/$date',
@@ -45,6 +51,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/favorites': typeof FavoritesRoute
   '/api/favorites': typeof ApiFavoritesRouteWithChildren
+  '/api/settings': typeof ApiSettingsRoute
   '/day/$date': typeof DayDateRoute
   '/api/favorites/$date': typeof ApiFavoritesDateRoute
 }
@@ -52,6 +59,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/favorites': typeof FavoritesRoute
   '/api/favorites': typeof ApiFavoritesRouteWithChildren
+  '/api/settings': typeof ApiSettingsRoute
   '/day/$date': typeof DayDateRoute
   '/api/favorites/$date': typeof ApiFavoritesDateRoute
 }
@@ -60,6 +68,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/favorites': typeof FavoritesRoute
   '/api/favorites': typeof ApiFavoritesRouteWithChildren
+  '/api/settings': typeof ApiSettingsRoute
   '/day/$date': typeof DayDateRoute
   '/api/favorites/$date': typeof ApiFavoritesDateRoute
 }
@@ -69,6 +78,7 @@ export interface FileRouteTypes {
     | '/'
     | '/favorites'
     | '/api/favorites'
+    | '/api/settings'
     | '/day/$date'
     | '/api/favorites/$date'
   fileRoutesByTo: FileRoutesByTo
@@ -76,6 +86,7 @@ export interface FileRouteTypes {
     | '/'
     | '/favorites'
     | '/api/favorites'
+    | '/api/settings'
     | '/day/$date'
     | '/api/favorites/$date'
   id:
@@ -83,6 +94,7 @@ export interface FileRouteTypes {
     | '/'
     | '/favorites'
     | '/api/favorites'
+    | '/api/settings'
     | '/day/$date'
     | '/api/favorites/$date'
   fileRoutesById: FileRoutesById
@@ -91,6 +103,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   FavoritesRoute: typeof FavoritesRoute
   ApiFavoritesRoute: typeof ApiFavoritesRouteWithChildren
+  ApiSettingsRoute: typeof ApiSettingsRoute
   DayDateRoute: typeof DayDateRoute
 }
 
@@ -115,6 +128,13 @@ declare module '@tanstack/react-router' {
       path: '/api/favorites'
       fullPath: '/api/favorites'
       preLoaderRoute: typeof ApiFavoritesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/settings': {
+      id: '/api/settings'
+      path: '/api/settings'
+      fullPath: '/api/settings'
+      preLoaderRoute: typeof ApiSettingsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/day/$date': {
@@ -150,6 +170,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   FavoritesRoute: FavoritesRoute,
   ApiFavoritesRoute: ApiFavoritesRouteWithChildren,
+  ApiSettingsRoute: ApiSettingsRoute,
   DayDateRoute: DayDateRoute,
 }
 export const routeTree = rootRouteImport

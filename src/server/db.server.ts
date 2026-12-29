@@ -4,7 +4,7 @@ import Database from "better-sqlite3"
 import { asc, eq } from "drizzle-orm"
 import { drizzle } from "drizzle-orm/better-sqlite3"
 import { migrate } from "drizzle-orm/better-sqlite3/migrator"
-import { favorites } from "./schema"
+import { favorites, settings } from "./schema"
 
 const dataDir = path.resolve(process.cwd(), "data")
 const dbPath = path.join(dataDir, "one-calendar.db")
@@ -75,4 +75,34 @@ export function updateFavoriteNote(date: string, note: string) {
 
 export function removeFavorite(date: string) {
   db.delete(favorites).where(eq(favorites.date, date)).run()
+}
+
+// Placeholder until the account system is introduced.
+const CURRENT_USER_ID = "local"
+
+export interface SettingsRecord {
+  weekStart: 0 | 1
+}
+
+export function getSettings(userId: string = CURRENT_USER_ID): SettingsRecord {
+  const row = db
+    .select({ weekStart: settings.weekStart })
+    .from(settings)
+    .where(eq(settings.userId, userId))
+    .get()
+  return { weekStart: row?.weekStart === 1 ? 1 : 0 }
+}
+
+export function updateSettings(
+  input: SettingsRecord,
+  userId: string = CURRENT_USER_ID
+): SettingsRecord {
+  db.insert(settings)
+    .values({ userId, weekStart: input.weekStart })
+    .onConflictDoUpdate({
+      target: settings.userId,
+      set: { weekStart: input.weekStart },
+    })
+    .run()
+  return getSettings(userId)
 }

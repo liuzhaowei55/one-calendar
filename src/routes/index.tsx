@@ -11,8 +11,10 @@ import interactionPlugin from "@fullcalendar/react/interaction"
 import zhCnLocale from "@fullcalendar/react/locales/zh-cn"
 import classicThemePlugin from "@fullcalendar/react/themes/classic"
 import { CalendarToolbar } from "@/components/calendar-toolbar"
+import { SettingsDialog } from "@/components/settings-dialog"
 import { buttonVariants } from "@/components/ui/button"
 import { useFavorites } from "@/hooks/use-favorites"
+import { useSettings } from "@/hooks/use-settings"
 import { formatDateValue, formatMonthValue, parseMonthValue } from "@/lib/date"
 import { isFavoriteDate } from "@/lib/favorites-store"
 import { getLunarLabel } from "@/lib/lunar"
@@ -63,6 +65,7 @@ function HomePage() {
   const navigate = useNavigate()
   const controller = useCalendarController()
   const favorites = useFavorites()
+  const { weekStart } = useSettings()
   const { month } = Route.useSearch()
   const [initialDate] = useState(() => parseMonthValue(month) ?? undefined)
 
@@ -98,18 +101,21 @@ function HomePage() {
           </h1>
           <p className="text-sm text-muted-foreground">月视图</p>
         </div>
-        <Link
-          to="/favorites"
-          className={buttonVariants({ variant: "outline", size: "sm" })}
-        >
-          <Star className="fill-amber-400 text-amber-400" />
-          收藏日期
-          {favorites.size > 0 && (
-            <span className="rounded-full bg-muted px-1.5 text-xs text-muted-foreground">
-              {favorites.size}
-            </span>
-          )}
-        </Link>
+        <div className="flex items-center gap-2">
+          <SettingsDialog />
+          <Link
+            to="/favorites"
+            className={buttonVariants({ variant: "outline", size: "sm" })}
+          >
+            <Star className="fill-amber-400 text-amber-400" />
+            收藏日期
+            {favorites.size > 0 && (
+              <span className="rounded-full bg-muted px-1.5 text-xs text-muted-foreground">
+                {favorites.size}
+              </span>
+            )}
+          </Link>
+        </div>
       </header>
       <div className="min-w-0 rounded-xl border bg-card p-4 text-card-foreground shadow-xs">
         <CalendarToolbar controller={controller} />
@@ -119,6 +125,7 @@ function HomePage() {
           initialView="dayGridMonth"
           initialDate={initialDate}
           locale={zhCnLocale}
+          firstDay={weekStart}
           height="auto"
           headerToolbar={false}
           dayCellTopContent={renderDayCellTop}

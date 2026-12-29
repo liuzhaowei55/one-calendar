@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm"
-import { sqliteTable, text } from "drizzle-orm/sqlite-core"
+import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core"
 
 export const favorites = sqliteTable("favorites", {
   date: text("date").primaryKey(),
@@ -10,3 +10,11 @@ export const favorites = sqliteTable("favorites", {
 })
 
 export type Favorite = typeof favorites.$inferSelect
+
+export const settings = sqliteTable("settings", {
+  id: integer("id").primaryKey(),
+  userId: text("user_id").notNull().default("local").unique(),
+  weekStart: integer("week_start").notNull().default(0),
+})
+
+export type Settings = typeof settings.$inferSelect
