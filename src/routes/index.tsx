@@ -1,29 +1,20 @@
-import { createFileRoute } from "@tanstack/react-router"
-import FullCalendar, { type DayCellInfo } from "@fullcalendar/react"
+import { createFileRoute, useNavigate } from "@tanstack/react-router"
+import FullCalendar, {
+  type DateClickInfo,
+  type DayCellInfo,
+} from "@fullcalendar/react"
 import dayGridPlugin from "@fullcalendar/react/daygrid"
+import interactionPlugin from "@fullcalendar/react/interaction"
 import zhCnLocale from "@fullcalendar/react/locales/zh-cn"
 import classicThemePlugin from "@fullcalendar/react/themes/classic"
-import { Solar } from "lunar-typescript"
+import { formatDateValue } from "@/lib/date"
+import { getLunarLabel } from "@/lib/lunar"
 
 import "@fullcalendar/react/skeleton.css"
 import "@fullcalendar/react/themes/classic/theme.css"
 import "@fullcalendar/react/themes/classic/palette.css"
 
 export const Route = createFileRoute("/")({ component: HomePage })
-
-function getLunarLabel(date: DayCellInfo["date"]) {
-  const solar = Solar.fromDate(date)
-  const lunar = solar.getLunar()
-  const festival = lunar.getFestivals()[0] ?? solar.getFestivals()[0]
-  const jieQi = lunar.getJieQi()
-
-  if (festival) return { text: festival, highlight: true }
-  if (jieQi) return { text: jieQi, highlight: true }
-  if (lunar.getDay() === 1) {
-    return { text: `${lunar.getMonthInChinese()}月`, highlight: false }
-  }
-  return { text: lunar.getDayInChinese(), highlight: false }
-}
 
 function renderDayCellTop({ date, text }: DayCellInfo) {
   const lunar = getLunarLabel(date)
@@ -44,6 +35,15 @@ function renderDayCellTop({ date, text }: DayCellInfo) {
 }
 
 function HomePage() {
+  const navigate = useNavigate()
+
+  function handleDateClick(info: DateClickInfo) {
+    navigate({
+      to: "/day/$date",
+      params: { date: formatDateValue(info.date) },
+    })
+  }
+
   return (
     <div className="mx-auto flex min-h-svh w-full max-w-6xl flex-col gap-6 p-6">
       <header className="flex flex-col gap-1">
@@ -54,7 +54,7 @@ function HomePage() {
       </header>
       <div className="min-w-0 rounded-xl border bg-card p-4 text-card-foreground shadow-xs">
         <FullCalendar
-          plugins={[dayGridPlugin, classicThemePlugin]}
+          plugins={[dayGridPlugin, interactionPlugin, classicThemePlugin]}
           initialView="dayGridMonth"
           locale={zhCnLocale}
           height="auto"
@@ -64,6 +64,8 @@ function HomePage() {
             right: "dayGridMonth",
           }}
           dayCellTopContent={renderDayCellTop}
+          dayCellClass="cursor-pointer"
+          dateClick={handleDateClick}
         />
       </div>
     </div>
