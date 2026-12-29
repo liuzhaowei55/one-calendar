@@ -6,7 +6,7 @@ import {
 } from "@/lib/settings-store"
 
 export function useSettings() {
-  const settings = useSyncExternalStore(
+  const { settings, loaded } = useSyncExternalStore(
     subscribeSettings,
     getSettingsSnapshot,
     getSettingsSnapshot
@@ -16,5 +16,5 @@ export function useSettings() {
     ensureSettingsLoaded()
   }, [])
 
-  return settings
+  return { ...settings, loaded }
 }

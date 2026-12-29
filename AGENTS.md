@@ -113,7 +113,7 @@ public/                    # favicon、logo 与 manifest
 - 所有日历视图统一使用 `CalendarCard` + `CalendarToolbar`，并关闭 FullCalendar 内置 `headerToolbar`；月视图启用年月选择器，日视图传 `showPicker={false}`。FullCalendar 主题 CSS 已集中在 `CalendarCard` 中引入，新页面不要重复引入或改用内置工具栏
 - 页面根容器使用 `h-svh overflow-hidden`，`CalendarCard` 纵向 flex 占满剩余高度，FullCalendar 使用 `height="100%"` 自适应视口，避免页面纵向滚动；日视图通过小时刻度让全天小时数适配高度
 - 月视图当前月份同步到 URL `?month=YYYY-MM`，从日视图返回时保留月份
-- 起始周由设置提供，通过 FullCalendar 的 `firstDay` 属性传入；节假日事件是否展示由设置 `showHolidays` 控制，关闭时向 `events` 传空数组
+- 起始周由设置提供，通过 FullCalendar 的 `firstDay` 属性传入；节假日事件是否展示由设置 `showHolidays` 控制，关闭时向 `events` 传空数组。设置还在加载时也传空数组，避免刷新页面先闪出节假日再消失
 
 ### 前端状态
 

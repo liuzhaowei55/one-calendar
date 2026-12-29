@@ -38,7 +38,7 @@ function DayPage() {
   const { month } = Route.useSearch()
   const controller = useCalendarController()
   const favorites = useFavorites()
-  const { weekStart, showHolidays } = useSettings()
+  const { weekStart, showHolidays, loaded: settingsLoaded } = useSettings()
   const [pending, setPending] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [editorOpen, setEditorOpen] = useState(false)
@@ -210,7 +210,7 @@ function DayPage() {
             slotHeaderClass="calendar-slot-header"
             slotHeaderInnerClass="calendar-slot-header-inner"
             headerToolbar={false}
-            events={showHolidays ? calendarEvents : []}
+            events={settingsLoaded && showHolidays ? calendarEvents : []}
           />
         </div>
       </CalendarCard>

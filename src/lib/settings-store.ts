@@ -7,8 +7,15 @@ export interface CalendarSettings {
   showHolidays: boolean
 }
 
-let settings: CalendarSettings = { weekStart: 0, showHolidays: true }
-let loaded = false
+interface SettingsState {
+  settings: CalendarSettings
+  loaded: boolean
+}
+
+let state: SettingsState = {
+  settings: { weekStart: 0, showHolidays: true },
+  loaded: false,
+}
 let loadPromise: Promise<void> | null = null
 
 function emit() {
@@ -16,7 +23,7 @@ function emit() {
 }
 
 function setSettings(next: CalendarSettings) {
-  settings = next
+  state = { ...state, settings: next }
   emit()
 }
 
@@ -52,13 +59,14 @@ async function loadSettings() {
   } catch (error) {
     console.error(error)
   } finally {
-    loaded = true
+    state = { ...state, loaded: true }
     loadPromise = null
+    emit()
   }
 }
 
 export function ensureSettingsLoaded() {
-  if (loaded || loadPromise) return
+  if (state.loaded || loadPromise) return
   loadPromise = loadSettings()
 }
 
@@ -70,14 +78,14 @@ export function subscribeSettings(listener: () => void) {
 }
 
 export function getSettingsSnapshot() {
-  return settings
+  return state
 }
 
 async function updateSettings(
   patch: Partial<CalendarSettings>,
   optimistic: Partial<CalendarSettings>
 ) {
-  const previous = settings
+  const previous = state.settings
   setSettings({ ...previous, ...optimistic })
 
   try {

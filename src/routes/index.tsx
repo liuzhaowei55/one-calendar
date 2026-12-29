@@ -68,7 +68,7 @@ function HomePage() {
   const navigate = useNavigate()
   const controller = useCalendarController()
   const favorites = useFavorites()
-  const { weekStart, showHolidays } = useSettings()
+  const { weekStart, showHolidays, loaded: settingsLoaded } = useSettings()
   const { month } = Route.useSearch()
   const [initialDate] = useState(() => parseMonthValue(month) ?? undefined)
 
@@ -148,7 +148,7 @@ function HomePage() {
             firstDay={weekStart}
             height="100%"
             headerToolbar={false}
-            events={showHolidays ? calendarEvents : []}
+            events={settingsLoaded && showHolidays ? calendarEvents : []}
             dayCellTopContent={renderDayCellTop}
             dayCellClass={({ date }) => {
               const classes = ["calendar-day-cell", "cursor-pointer"]
